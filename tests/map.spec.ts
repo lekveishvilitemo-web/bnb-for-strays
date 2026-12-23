@@ -4,7 +4,7 @@ test("each category shows only its own markers", async ({ page }) => {
   await page.goto("/en/map");
   const pins = page.locator("[data-category]");
   await expect(pins).toHaveCount(1); // adopted and deceased dogs are not shown
-  await expect(pins).toHaveAttribute("aria-label", "TEST-ACTIVE");
+  await expect(pins).toHaveAttribute("aria-label", "TESTACTIVE");
 
   await page.getByRole("button", { name: "Veterinary Clinics" }).click();
   await expect(pins).toHaveCount(1);
@@ -21,9 +21,9 @@ test("each category shows only its own markers", async ({ page }) => {
 test("a marker opens a preview by mouse and keyboard", async ({ page }) => {
   await page.goto("/en/map");
   const card = page.getByRole("region", { name: "Selected marker" });
-  const pin = page.getByRole("button", { name: "TEST-ACTIVE" });
+  const pin = page.getByRole("button", { name: "TESTACTIVE" });
   await pin.click();
-  await expect(card).toContainText("TEST-ACTIVE");
+  await expect(card).toContainText("TESTACTIVE");
   await expect(card).toContainText("TEST breed");
   await expect(card).toContainText("Dec 1, 2026");
   await page.screenshot({ path: "test-results/shots/map-preview.png" });
@@ -38,7 +38,7 @@ test("a marker opens a preview by mouse and keyboard", async ({ page }) => {
 
 test("zooming and dragging move the map", async ({ page }) => {
   await page.goto("/en/map");
-  const pin = page.getByRole("button", { name: "TEST-ACTIVE" });
+  const pin = page.getByRole("button", { name: "TESTACTIVE" });
   await expect(pin).toBeVisible();
   const start = await pin.boundingBox();
   const map = (await page.getByRole("region", { name: "Map of Georgia" }).boundingBox())!;
@@ -54,8 +54,8 @@ test("zooming and dragging move the map", async ({ page }) => {
 
 test("place search moves the map, saves results and handles no matches", async ({ page, request }) => {
   await page.goto("/en/map");
-  const pin = page.getByRole("button", { name: "TEST-ACTIVE" });
-  const before = await pin.boundingBox();
+  const pin = page.getByRole("button", { name: "TESTACTIVE" });
+  await expect(pin).toBeVisible();
   const input = page.getByRole("searchbox", { name: "Search for a place in Georgia" });
 
   await input.fill("m");
@@ -65,7 +65,8 @@ test("place search moves the map, saves results and handles no matches", async (
   await input.fill("Mestia");
   await input.press("Enter");
   await page.getByRole("button", { name: "TEST Mestia" }).click();
-  await expect.poll(async () => (await pin.boundingBox())?.x).not.toBe(before!.x);
+  await expect(pin).toBeHidden(); // pins far outside the view are taken off the map
+  await expect(page.locator(".leaflet-overlay-pane path")).toBeInViewport();
 
   const stats = async () => (await request.get("http://localhost:3102/stats")).json();
   const first = await stats();
@@ -98,5 +99,5 @@ test("a failed load offers a retry", async ({ page }) => {
   await expect(page.getByText("The markers couldn't be loaded.")).toBeVisible();
   await page.unroute("**/api/map?*");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("button", { name: "TEST-ACTIVE" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "TESTACTIVE" })).toBeVisible();
 });

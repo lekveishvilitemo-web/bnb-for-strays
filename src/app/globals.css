@@ -69,3 +69,21 @@
 .leaflet-container {
   font-family: inherit;
 }
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.map-group {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 4px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--pin);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgb(46 38 36 / 35%);
+}

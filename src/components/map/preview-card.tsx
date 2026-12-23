@@ -9,10 +9,13 @@ export function PreviewCard({
   item,
   category,
   onClose,
+  onOpen,
 }: {
   item: MapItem;
   category: Category;
   onClose: () => void;
+  /** Opens the full profile. Missing for categories that have none yet. */
+  onOpen?: () => void;
 }) {
   const t = useTranslations("Map");
   const format = useFormatter();
@@ -53,12 +56,21 @@ export function PreviewCard({
             {line}
           </p>
         ))}
+        {onOpen && (
+          <button
+            type="button"
+            onClick={onOpen}
+            className="mt-1 text-left text-sm font-medium text-forest underline underline-offset-4 after:absolute after:inset-0 after:rounded-3xl"
+          >
+            {t("viewProfile")}
+          </button>
+        )}
       </div>
       <button
         type="button"
         onClick={onClose}
         aria-label={t("closePreview")}
-        className="absolute top-2 right-2 rounded-full p-2 hover:bg-sand"
+        className="absolute top-2 right-2 z-10 rounded-full p-2 hover:bg-sand"
       >
         <Icon name="close" />
       </button>

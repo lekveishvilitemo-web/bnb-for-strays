@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Place } from "@/lib/map";
 
@@ -15,8 +15,7 @@ export function PlaceSearch({ onChoose }: { onChoose: (place: Place) => void }) 
   const [state, setState] = useState<State>({ status: "idle" });
 
   // Runs only on submit. The free search service forbids search-as-you-type.
-  async function search(event: FormEvent) {
-    event.preventDefault();
+  async function search() {
     const q = query.trim();
     if (q.length < 2) return setState({ status: "short" });
     setState({ status: "loading" });
@@ -41,24 +40,30 @@ export function PlaceSearch({ onChoose }: { onChoose: (place: Place) => void }) 
 
   return (
     <div className="relative w-full md:max-w-sm">
-      <form role="search" onSubmit={search} className="flex gap-2">
+      <div role="search" className="flex gap-2">
         <input
           type="search"
           value={query}
           maxLength={100}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            if (state.status !== "loading") void search();
+          }}
           aria-label={t("searchLabel")}
           placeholder={t("searchPlaceholder")}
           className="min-w-0 flex-1 rounded-full border border-line bg-paper px-5 py-2.5 placeholder:text-soft"
         />
         <button
-          type="submit"
+          type="button"
+          onClick={() => void search()}
           disabled={state.status === "loading"}
           className="rounded-full bg-forest px-5 py-2.5 font-medium text-white hover:bg-forest-dark disabled:opacity-60"
         >
           {t("searchButton")}
         </button>
-      </form>
+      </div>
       <p role="status" className={message ? "mt-2 px-2 text-sm text-soft" : "sr-only"}>
         {message}
       </p>

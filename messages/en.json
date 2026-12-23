@@ -4,7 +4,8 @@
   },
   "Common": {
     "skipToContent": "Skip to content",
-    "logoAlt": "Black and brown Dachshund and Chihuahua, the BnB For Strays logo"
+    "logoAlt": "Black and brown Dachshund and Chihuahua, the BnB For Strays logo",
+    "close": "Close"
   },
   "Nav": {
     "label": "Main navigation",
@@ -90,7 +91,9 @@
     "previewLabel": "Selected marker",
     "closePreview": "Close preview",
     "photoOf": "Photo of {name}",
-    "lastSeen": "Last seen {date}"
+    "lastSeen": "Last seen {date}",
+    "viewProfile": "View full profile",
+    "group": "{count} markers close together. Open to see them."
   },
   "Organizations": {
     "title": "Organizations & Charities",
@@ -98,7 +101,8 @@
   },
   "Contribute": {
     "title": "Add Information",
-    "intro": "Report a dog or add a place that helps animals. No account needed."
+    "intro": "Tell us about a dog you've seen. No account needed.",
+    "dogTitle": "Report a dog"
   },
   "About": {
     "title": "About",
@@ -120,5 +124,89 @@
     "title": "We couldn't find that page",
     "body": "The link may be old or mistyped.",
     "back": "Back to home"
+  },
+  "Dog": {
+    "tagNumber": "Ear tag number",
+    "internalId": "BnB For Strays ID",
+    "earlierId": "Also listed as {id}",
+    "breed": "Breed",
+    "gender": "Gender",
+    "description": "What it looks like",
+    "temperament": "Temperament",
+    "health": "Health",
+    "area": "Last seen near",
+    "lastSeen": "Last reported",
+    "comments": "Comments",
+    "notProvided": "Not provided",
+    "photoOf": "Photo of dog {id}",
+    "reportUpdate": "Report an update",
+    "genders": {
+      "male": "Male",
+      "female": "Female",
+      "unknown": "Not known"
+    },
+    "statuses": {
+      "active": "Living on the street",
+      "adopted": "Adopted",
+      "deceased": "Deceased"
+    },
+    "findLabel": "Find a dog by number",
+    "findButton": "Find",
+    "findHint": "Use the ear tag number or an ID such as BNB-000001.",
+    "findInvalid": "Check the number. It can only contain English letters and digits.",
+    "missingTitle": "No dog has this number",
+    "missingBody": "Check the number and try again."
+  },
+  "Report": {
+    "identifier": "Ear tag number or BNB ID (optional)",
+    "identifierHint": "Copy the tag exactly. If the dog was reported before without a tag, enter its BNB ID. No number? Leave this empty and we'll create one.",
+    "knownTitle": "{id} is already listed",
+    "knownBody": "Your report will update this dog instead of adding a new one.",
+    "status": "What is the dog's situation now?",
+    "addedTag": "Does it have an ear tag now? (optional)",
+    "addedTagHint": "Enter the tag number to add it to this profile.",
+    "photo": "Photo (required)",
+    "photoOptional": "New photo (optional)",
+    "photoHint": "JPEG, PNG or WebP. Keep a safe distance, and avoid showing people's faces.",
+    "photoPreview": "Your chosen photo",
+    "location": "Where did you see it?",
+    "locationHint": "Search for a place, then click the map to drop a pin. We only save the position to about 100 metres.",
+    "locationMap": "Choose a location",
+    "useCentre": "Put the pin at the centre of the map",
+    "locationChosen": "Location chosen.",
+    "area": "Neighbourhood or street (optional)",
+    "areaHint": "For example, Vake. Don't enter a house number.",
+    "blankUnchanged": "Fill in only what has changed. Anything you leave empty stays as it is.",
+    "unchanged": "No change",
+    "breed": "Breed, if you know it",
+    "descriptionHint": "Colour, size and anything that stands out.",
+    "temperamentHint": "For example, friendly, shy or nervous around people.",
+    "healthHint": "Injuries, illness or treatment you know about.",
+    "commentsHint": "Anything else that could help. Don't include private details about people.",
+    "sending": "Sending...",
+    "submitNew": "Add this dog",
+    "submitUpdate": "Send update",
+    "success": {
+      "created": "Thank you. The dog has been added.",
+      "updated": "Thank you. The profile has been updated.",
+      "keepId": "Please keep this number. Use it if you see the same dog again.",
+      "offMap": "The dog no longer appears on the map, but its profile has been kept.",
+      "view": "View profile",
+      "another": "Report another dog"
+    },
+    "errors": {
+      "invalidIdentifier": "Check the number. It can only contain English letters and digits.",
+      "unknownId": "We couldn't find that BNB ID. Check it, or leave the field empty if the dog is new.",
+      "tagTaken": "That ear tag can't be added because it's already in use, or this dog already has a tag.",
+      "photoRequired": "Add a photo of the dog.",
+      "photoInvalid": "We couldn't read that photo. Choose a JPEG, PNG or WebP file.",
+      "photoTooLarge": "That photo is too large. Choose a smaller one.",
+      "locationRequired": "Click the map to show where you saw the dog.",
+      "locationOutside": "Choose a location inside Georgia.",
+      "tooMany": "You've sent a lot of reports. Please try again in an hour.",
+      "spam": "The spam check didn't work. Please send the report again.",
+      "invalid": "Some information couldn't be accepted. Check the form and try again.",
+      "server": "Your report wasn't saved because of a problem on our side. Please try again."
+    }
   }
 }

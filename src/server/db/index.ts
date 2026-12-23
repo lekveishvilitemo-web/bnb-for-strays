@@ -15,6 +15,7 @@ export function getDb() {
       connection: {
         url: url ?? "file:data/local.db",
         authToken: process.env.TURSO_AUTH_TOKEN,
+        timeout: 5000, // Local files only: wait for another write to finish.
       },
       schema,
     });

@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import type { Category, MapItem } from "@/lib/map";
 import { getDb } from "./db";
 import { dogs, establishments } from "./db/schema";
+import { toProfile } from "./dogs";
 
 const establishmentTypes = { vets: "vet", petshops: "petshop", adoption: "adoption" } as const;
 
@@ -16,17 +17,7 @@ export async function getMapItems(category: Category): Promise<MapItem[]> {
       .from(dogs)
       .where(eq(dogs.status, "active"))
       .orderBy(desc(dogs.lastSeenAt));
-    return rows.map((dog) => ({
-      kind: "dog",
-      id: dog.id,
-      lat: dog.lat,
-      lng: dog.lng,
-      photoUrl: dog.photoUrl,
-      identifier: dog.tagNumber ?? dog.internalId ?? "",
-      breed: dog.breed,
-      areaName: dog.areaName,
-      lastSeenAt: dog.lastSeenAt.getTime(),
-    }));
+    return rows.map((dog) => ({ kind: "dog", ...toProfile(dog) }));
   }
 
   const rows = await db

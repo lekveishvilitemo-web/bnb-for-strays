@@ -21,6 +21,8 @@ export default defineConfig({
       env: {
         TURSO_DATABASE_URL: "file:data/test.db",
         TURSO_AUTH_TOKEN: "",
+        BLOB_READ_WRITE_TOKEN: "",
+        UPLOAD_DIR: "data/test-uploads",
         NOMINATIM_URL: "http://localhost:3102",
       },
     },

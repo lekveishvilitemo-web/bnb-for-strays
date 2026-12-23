@@ -9,15 +9,16 @@ const TEST_DATABASE = "data/test.db";
 async function main() {
   mkdirSync("data", { recursive: true });
   for (const suffix of ["", "-wal", "-shm"]) rmSync(TEST_DATABASE + suffix, { force: true });
+  rmSync("data/test-uploads", { recursive: true, force: true });
   const db = drizzle({ connection: { url: `file:${TEST_DATABASE}` } });
   await migrate(db, { migrationsFolder: "drizzle" });
 
   const photoUrl = "/brand/logo.svg";
   const lastSeenAt = new Date("2026-12-01T10:00:00Z");
   await db.insert(dogs).values([
-    { tagNumber: "TEST-ACTIVE", photoUrl, breed: "TEST breed", areaName: "TEST area", lat: 41.72, lng: 44.75, lastSeenAt },
-    { internalId: "TEST-ADOPTED", photoUrl, lat: 42.27, lng: 42.7, lastSeenAt, status: "adopted" },
-    { internalId: "TEST-DECEASED", photoUrl, lat: 41.65, lng: 41.64, lastSeenAt, status: "deceased" },
+    { tagNumber: "TESTACTIVE", photoUrl, breed: "TEST breed", areaName: "TEST area", lat: 41.72, lng: 44.75, lastSeenAt },
+    { internalId: "BNB-900001", photoUrl, lat: 42.27, lng: 42.7, lastSeenAt, status: "adopted" },
+    { internalId: "BNB-900002", photoUrl, lat: 41.65, lng: 41.64, lastSeenAt, status: "deceased" },
   ]);
   await db.insert(establishments).values([
     { type: "vet", name: "TEST vet", address: "TEST address", lat: 42.27, lng: 42.7 },
@@ -25,7 +26,7 @@ async function main() {
   ]);
 
   // The database itself must refuse a second dog with the same ear tag, and a dog with no ID.
-  for (const bad of [{ tagNumber: "TEST-ACTIVE" }, {}]) {
+  for (const bad of [{ tagNumber: "TESTACTIVE" }, {}]) {
     const accepted = await db
       .insert(dogs)
       .values({ ...bad, photoUrl, lat: 41.7, lng: 44.8, lastSeenAt })

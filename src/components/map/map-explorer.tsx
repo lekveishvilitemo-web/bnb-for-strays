@@ -4,7 +4,10 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { dogIdentifier } from "@/lib/dogs";
 import { categories, type Category, type MapItem, type Place } from "@/lib/map";
+import { DogDetails } from "../dogs/dog-details";
+import { Modal } from "../modal";
 import { CategoryIcon } from "./category-style";
 import { PlaceSearch } from "./place-search";
 import { PreviewCard } from "./preview-card";
@@ -20,6 +23,7 @@ export function MapExplorer() {
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [selected, setSelected] = useState<MapItem | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
 
   const key = `${category}:${attempt}`;
@@ -97,9 +101,20 @@ export function MapExplorer() {
         </div>
 
         {selected && (
-          <PreviewCard item={selected} category={category} onClose={() => setSelected(null)} />
+          <PreviewCard
+            item={selected}
+            category={category}
+            onClose={() => setSelected(null)}
+            onOpen={selected.kind === "dog" ? () => setProfileOpen(true) : undefined}
+          />
         )}
       </div>
+
+      {profileOpen && selected?.kind === "dog" && (
+        <Modal label={dogIdentifier(selected)} onClose={() => setProfileOpen(false)}>
+          <DogDetails dog={selected} heading="h2" />
+        </Modal>
+      )}
     </div>
   );
 }

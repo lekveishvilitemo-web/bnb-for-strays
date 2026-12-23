@@ -2,14 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 import { useTranslations } from "next-intl";
 import { itemTitle, type Category, type MapItem, type Place } from "@/lib/map";
-import { categoryStyle, categorySvg } from "./category-style";
-
-const GEORGIA = L.latLngBounds([41.05, 39.95], [43.6, 46.75]);
-const TILE_URL =
-  process.env.NEXT_PUBLIC_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+import { categoryStyle } from "./category-style";
+import { createGeorgiaMap, pinIcon } from "./base-map";
 
 export default function LeafletMap({
   category,
@@ -25,60 +22,60 @@ export default function LeafletMap({
   const t = useTranslations("Map");
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
-  const labels = { zoomIn: t("zoomIn"), zoomOut: t("zoomOut"), credit: t("mapCredit"), fix: t("fixMap") };
-  const { zoomIn, zoomOut, credit, fix } = labels;
+  const zoomIn = t("zoomIn");
+  const zoomOut = t("zoomOut");
+  const credit = t("mapCredit");
+  const fix = t("fixMap");
 
   useEffect(() => {
     if (!container.current) return;
-    const instance = L.map(container.current, {
-      zoomControl: false,
-      minZoom: 6,
-      maxZoom: 19,
-      maxBounds: GEORGIA.pad(0.5),
-    }).fitBounds(GEORGIA);
-    L.control.zoom({ position: "topright", zoomInTitle: zoomIn, zoomOutTitle: zoomOut }).addTo(instance);
-    L.tileLayer(TILE_URL, {
-      maxZoom: 19,
-      attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${credit}</a> | <a href="https://www.openstreetmap.org/fixthemap">${fix}</a>`,
-    }).addTo(instance);
-    map.current = instance;
-
-    const observer = new ResizeObserver(() => instance.invalidateSize());
-    observer.observe(container.current);
+    const created = createGeorgiaMap(container.current, { zoomIn, zoomOut, credit, fix });
+    map.current = created.map;
     return () => {
-      observer.disconnect();
-      instance.remove();
+      created.destroy();
       map.current = null;
     };
   }, [zoomIn, zoomOut, credit, fix]);
 
   useEffect(() => {
     if (!map.current) return;
-    const layer = L.layerGroup().addTo(map.current);
-    const icon = L.divIcon({
-      className: "",
-      html: `<span class="map-pin" style="--pin:${categoryStyle[category].color}">${categorySvg(category)}</span>`,
-      iconSize: [44, 52],
-      iconAnchor: [22, 50],
+    // Dogs in the same street can share one position, so close pins form a group
+    // that spreads out when opened. Otherwise some could never be clicked.
+    const layer = new MarkerClusterGroup({
+      maxClusterRadius: 40,
+      showCoverageOnHover: false,
+      clusterLabel: (cluster) => t("group", { count: cluster.getChildCount() }),
+      iconCreateFunction: (cluster) =>
+        L.divIcon({
+          className: "",
+          html: `<span class="map-group" style="--pin:${categoryStyle[category].color}">${cluster.getChildCount()}</span>`,
+          iconSize: [48, 48],
+        }),
     });
+    const icon = pinIcon(category);
     for (const item of items) {
-      const marker = L.marker([item.lat, item.lng], { icon, title: itemTitle(item) })
-        .on("click", () => onSelect(item))
-        .addTo(layer);
-      const element = marker.getElement();
-      element?.setAttribute("aria-label", itemTitle(item));
-      element?.setAttribute("data-category", category);
-      element?.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect(item);
-        }
+      const marker = L.marker([item.lat, item.lng], { icon, title: itemTitle(item) });
+      marker.on("click", () => onSelect(item));
+      marker.on("add", () => {
+        const element = marker.getElement();
+        element?.setAttribute("aria-label", itemTitle(item));
+        element?.setAttribute("data-category", category);
+        element?.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onSelect(item);
+          }
+        });
       });
+      layer.addLayer(marker);
     }
+    // The plugin runs on Leaflet 1.9, but its types describe Leaflet 2.
+    const group = layer as unknown as L.Layer;
+    group.addTo(map.current);
     return () => {
-      layer.remove();
+      group.remove();
     };
-  }, [category, items, onSelect]);
+  }, [category, items, onSelect, t]);
 
   useEffect(() => {
     if (!map.current || !place) return;

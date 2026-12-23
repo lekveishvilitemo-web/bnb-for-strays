@@ -59,6 +59,26 @@ export const establishments = sqliteTable(
   ],
 );
 
+/** What each visitor sent, and the profile before it changed, so an admin can undo it. */
+export const submissions = sqliteTable(
+  "submissions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    kind: text("kind", { enum: ["dog_created", "dog_updated"] }).notNull(),
+    dogId: integer("dog_id").references(() => dogs.id, { onDelete: "cascade" }),
+    data: text("data", { mode: "json" }).notNull(),
+    previous: text("previous", { mode: "json" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+  },
+  (t) => [index("submissions_dog_idx").on(t.dogId), index("submissions_created_idx").on(t.createdAt)],
+);
+
+/** Running numbers for generated IDs. A number is never used twice, even after a deletion. */
+export const counters = sqliteTable("counters", {
+  name: text("name").primaryKey(),
+  value: integer("value").notNull(),
+});
+
 /** Saved place searches, so the free search service is asked once per query. */
 export const placeSearches = sqliteTable("place_searches", {
   key: text("key").primaryKey(),

@@ -1,12 +1,13 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { rateLimits } from "./db/schema";
 
 /** Counts one attempt and reports whether it is within the limit. */
 export async function allowRequest(key: string, limit: number, windowMs: number) {
   const now = Date.now();
-  const [row] = await getDb()
+  const db = getDb();
+  const [row] = await db
     .insert(rateLimits)
     .values({ key, count: 1, resetsAt: now + windowMs })
     .onConflictDoUpdate({
@@ -17,5 +18,6 @@ export async function allowRequest(key: string, limit: number, windowMs: number)
       },
     })
     .returning({ count: rateLimits.count });
+  if (Math.random() < 0.05) await db.delete(rateLimits).where(lt(rateLimits.resetsAt, now));
   return row.count <= limit;
 }
