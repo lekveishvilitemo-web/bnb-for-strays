@@ -10,7 +10,9 @@ import { allowRequest } from "./rate-limit";
 // At most one request per second for the whole site, no search-as-you-type,
 // saved results, and an address that can be changed without new code.
 const SERVICE_URL = process.env.NOMINATIM_URL ?? "https://nominatim.openstreetmap.org";
-const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
 const CACHE_MS = 30 * 24 * 60 * 60 * 1000;
 const SPACING_MS = 1100;
 
