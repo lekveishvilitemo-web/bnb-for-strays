@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import type { FormError } from "@/lib/forms";
 import type { Category, Coordinates, Place } from "@/lib/map";
 import { PlaceSearch } from "../map/place-search";
@@ -38,12 +39,17 @@ export function PhotoField({
   label,
   hint,
   photo,
+  current,
+  removable = false,
   onChange,
   onError,
 }: {
   label: string;
   hint: string;
   photo: ChosenPhoto | null;
+  /** The saved photo, when editing. */
+  current?: string | null;
+  removable?: boolean;
   onChange: (photo: ChosenPhoto | null) => void;
   onError: (error: FormError | null) => void;
 }) {
@@ -68,6 +74,18 @@ export function PhotoField({
 
   return (
     <Field id="photo" label={label} hint={hint}>
+      {current && !photo && (
+        <div className="mt-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={current} alt={t("currentPhoto")} className="max-h-48 rounded-2xl" />
+          {removable && (
+            <label className="mt-2 flex items-center gap-2 text-sm">
+              <input type="checkbox" name="removePhoto" value="yes" className="size-4" />
+              {t("removePhoto")}
+            </label>
+          )}
+        </div>
+      )}
       <input
         id="photo"
         name="photo"
@@ -101,7 +119,7 @@ export function LocationField({
   children: ReactNode;
 }) {
   const t = useTranslations("Form");
-  const [place, setPlace] = useState<Place | null>(null);
+  const [place, setPlace] = useState<Place | null>(() => value && { ...value, id: 0, name: "" });
   return (
     <fieldset>
       <legend className="font-bold">{label}</legend>
@@ -127,6 +145,17 @@ export function attach(form: FormData, photo: ChosenPhoto | null, location: Coor
     form.set("lng", String(location.lng));
   }
   return form;
+}
+
+/** Confirms a saved edit and loads the saved version from the server. */
+export function SavedNotice({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  useEffect(() => router.refresh(), [router]);
+  return (
+    <p role="status" className="rounded-2xl bg-mint px-5 py-4 font-medium">
+      {children}
+    </p>
+  );
 }
 
 /** The end of every form: the spam trap, any error, and the send button. */

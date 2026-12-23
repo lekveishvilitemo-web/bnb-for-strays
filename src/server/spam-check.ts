@@ -32,9 +32,13 @@ export async function passesChallenge(payload: string) {
   }
 }
 
-/** Limits reports per connection. Only a scrambled form of the address is stored. */
-export async function withinReportLimit(request: Request) {
-  const address = request.headers.get("x-real-ip") ?? "local";
-  const hash = createHmac("sha256", secret()).update(address).digest("base64url").slice(0, 22);
-  return allowRequest(`report:${hash}`, REPORTS_PER_HOUR, HOUR_MS);
+export const addressOf = (request: Request) => request.headers.get("x-real-ip") ?? "local";
+
+/** Counts attempts per person. Only a scrambled form of the address or email is stored. */
+export function withinLimit(kind: string, who: string, limit: number, windowMs: number) {
+  const hash = createHmac("sha256", secret()).update(who).digest("base64url").slice(0, 22);
+  return allowRequest(`${kind}:${hash}`, limit, windowMs);
 }
+
+export const withinReportLimit = (request: Request) =>
+  withinLimit("report", addressOf(request), REPORTS_PER_HOUR, HOUR_MS);

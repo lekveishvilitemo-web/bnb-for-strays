@@ -43,6 +43,11 @@ export async function findDog(identifier: Identifier) {
   return row ? toProfile(row) : null;
 }
 
+export async function findDogById(id: number) {
+  const row = await getDb().query.dogs.findFirst({ where: eq(dogs.id, id) });
+  return row ? toProfile(row) : null;
+}
+
 export type DogReport = {
   identifier: Identifier | null;
   /** A physical tag being added to a dog that only had a generated ID. */
@@ -64,6 +69,17 @@ export function assertComplete(report: DogReport, exists: boolean, hasPhoto: boo
   if (!exists && !hasPhoto) throw new FormRejected("photoRequired");
   const leavesMap = exists && (report.status === "adopted" || report.status === "deceased");
   if (!report.location && !leavesMap) throw new FormRejected("locationRequired");
+}
+
+type Transaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+export async function nextInternalId(tx: Transaction) {
+  const [counter] = await tx
+    .insert(counters)
+    .values({ name: "dog", value: 1 })
+    .onConflictDoUpdate({ target: counters.name, set: { value: sql`${counters.value} + 1` } })
+    .returning();
+  return formatInternalId(counter.value);
 }
 
 export async function saveDogReport(report: DogReport, photoUrl: string | null): Promise<ReportResult> {
@@ -112,15 +128,7 @@ export async function saveDogReport(report: DogReport, photoUrl: string | null):
         return { outcome: "updated" as const, dog: toProfile(updated) };
       }
 
-      let internalId: string | null = null;
-      if (!report.identifier) {
-        const [counter] = await tx
-          .insert(counters)
-          .values({ name: "dog", value: 1 })
-          .onConflictDoUpdate({ target: counters.name, set: { value: sql`${counters.value} + 1` } })
-          .returning();
-        internalId = formatInternalId(counter.value);
-      }
+      const internalId = report.identifier ? null : await nextInternalId(tx);
       const [created] = await tx
         .insert(dogs)
         .values({

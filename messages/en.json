@@ -97,7 +97,12 @@
   },
   "Organizations": {
     "title": "Organizations & Charities",
-    "intro": "Groups helping stray animals, and how you can support them."
+    "intro": "Groups that help stray animals in Georgia, and how you can support them.",
+    "empty": "No organizations have been published yet.",
+    "joinTitle": "Do you represent an organization?",
+    "joinBody": "Create a free profile with your contacts, volunteering and donation details. We check every new organization before it appears here.",
+    "register": "Register your organization",
+    "login": "Log in"
   },
   "Contribute": {
     "title": "Add Information",
@@ -129,10 +134,6 @@
     "creditsBody": "The photos have been resized and may appear cropped.",
     "creditResting": "Dog on Botanikuri Street, Tbilisi",
     "creditWhite": "White street dog, Tbilisi"
-  },
-  "Pending": {
-    "title": "This page is still being built",
-    "body": "It will be added in an upcoming development stage."
   },
   "NotFound": {
     "title": "We couldn't find that page",
@@ -228,8 +229,26 @@
       "phoneInvalid": "Check the phone number. Use only digits, spaces, brackets, hyphens and a + at the start.",
       "websiteInvalid": "Check the website address. It should look like example.ge.",
       "duplicate": "A place with this name is already listed here. Look for it on the map.",
-      "missing": "This listing no longer exists. Go back to the map and try again."
-    }
+      "missing": "This listing no longer exists. Go back to the map and try again.",
+      "descriptionRequired": "Fill in both the short and the full description.",
+      "contactRequired": "Add an email address or a phone number.",
+      "emailInvalid": "Check the email address.",
+      "linkInvalid": "Check the links. Each one should be a full address, such as facebook.com/yourpage.",
+      "bankIncomplete": "Fill in the bank name, account holder and IBAN, or leave all three empty.",
+      "ibanInvalid": "Check the IBAN. It doesn't look correct.",
+      "photoLimit": "You've reached the photo limit. Remove one first.",
+      "passwordLength": "The password must have at least 10 characters.",
+      "passwordWrong": "The current password isn't correct.",
+      "emailTaken": "This email already has an account. Log in instead.",
+      "loginFailed": "The email or password isn't correct.",
+      "tooManyLogins": "Too many attempts. Please try again in 15 minutes.",
+      "signedOut": "You've been logged out. Log in and try again.",
+      "forbidden": "You don't have permission to do this.",
+      "changed": "This has changed since you opened it. Reload the page and check it again.",
+      "undoNewer": "There's a newer change to this dog. Undo that one first."
+    },
+    "currentPhoto": "Current photo",
+    "removePhoto": "Remove this photo"
   },
   "Place": {
     "type": {
@@ -297,5 +316,193 @@
     "confirmYes": "Yes, adopted",
     "confirmNo": "Cancel",
     "adoptedMessage": "Thank you. {name} has been marked as adopted."
+  },
+  "Organization": {
+    "name": "Organization name",
+    "logo": "Logo or main photo (optional)",
+    "logoHint": "JPEG, PNG or WebP.",
+    "logoOf": "{name} logo",
+    "photoOf": "{name}, photo {number}",
+    "shortDescription": "Short description",
+    "shortDescriptionHint": "One or two sentences for the card on the Organizations page.",
+    "description": "Full description",
+    "descriptionHint": "What you do, where you work and which animals you help.",
+    "contactTitle": "Contact",
+    "contactHint": "Visitors will see these details. Add at least an email address or a phone number.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "website": "Website",
+    "otherLink": "Other link",
+    "volunteerTitle": "Volunteer",
+    "volunteering": "How to volunteer (optional)",
+    "volunteeringHint": "What help you need and how people can join.",
+    "donateTitle": "Donate",
+    "donateNote": "Donations go directly to the organization. BnB For Strays doesn't handle payments.",
+    "donationReviewHint": "All of this is optional. We check new and changed donation details before visitors see them.",
+    "donationInfo": "What donations are used for",
+    "donationInfoHint": "For example, food, treatment or shelter.",
+    "bankName": "Bank name",
+    "accountHolder": "Account holder",
+    "iban": "IBAN",
+    "donationInstructions": "Donation instructions",
+    "donationInstructionsHint": "For example, what to write in the payment reference.",
+    "copyIban": "Copy IBAN",
+    "copied": "Copied.",
+    "photosTitle": "More photos",
+    "addPhoto": "Add a photo",
+    "photosHint": "Up to {max} photos. Each one is saved as soon as you choose it.",
+    "photoNumber": "Photo {number}",
+    "removePhoto": "Remove",
+    "removePhotoNumber": "Remove photo {number}",
+    "save": "Save changes",
+    "sendForApproval": "Send for approval",
+    "saved": "Saved.",
+    "savedPending": "Saved. Your profile will be public once it's approved.",
+    "savedReview": "Saved. The new name or donation details will appear once they're approved."
+  },
+  "Account": {
+    "title": "Organization account",
+    "signedInAs": "Logged in as {email}",
+    "login": "Log in",
+    "loginIntro": "For organizations and administrators. You don't need an account to report a dog or add a place.",
+    "register": "Create account",
+    "registerTitle": "Register your organization",
+    "registerIntro": "Create an account first, then fill in your organization's profile.",
+    "organizationName": "Organization name",
+    "email": "Email",
+    "emailHint": "Only for logging in. Visitors won't see it.",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "noAccount": "Don't have an account yet?",
+    "registerLink": "Register your organization",
+    "haveAccount": "Already have an account?",
+    "forgotPassword": "Forgot your password? Ask a BnB For Strays administrator to reset it.",
+    "logout": "Log out",
+    "profileTitle": "Your profile",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Your password has been changed.",
+    "adminNote": "Note from the administrator:",
+    "status": {
+      "new": {
+        "title": "Fill in your profile",
+        "body": "Complete the form below and send it for approval."
+      },
+      "pending": {
+        "title": "Waiting for approval",
+        "body": "Visitors can't see your profile yet. You can still edit it."
+      },
+      "approved": {
+        "title": "Your profile is public",
+        "body": "Most changes appear straight away. A new name or new donation details are checked first."
+      },
+      "review": {
+        "title": "Your changes are being checked",
+        "body": "Visitors still see your approved name and donation details."
+      },
+      "rejected": {
+        "title": "Your profile isn't public",
+        "body": "Correct your profile and save it to send it for approval again."
+      }
+    }
+  },
+  "Admin": {
+    "area": "Administration",
+    "tab": {
+      "activity": "Activity",
+      "dogs": "Dogs",
+      "places": "Places",
+      "organizations": "Organizations"
+    },
+    "waitingCount": "{count} waiting",
+    "activityTitle": "Latest submissions",
+    "nothing": "Nothing to show.",
+    "kind": {
+      "dog_created": "New dog:",
+      "dog_updated": "Dog updated:",
+      "establishment_created": "New place:",
+      "adoptable_dog_created": "New dog for adoption:",
+      "adoptable_dog_adopted": "Marked as adopted:",
+      "organization_updated": "Organization profile changed:"
+    },
+    "whatWasSent": "What was sent",
+    "field": {
+      "breed": "Breed",
+      "description": "Description",
+      "gender": "Gender",
+      "temperament": "Temperament",
+      "health": "Health",
+      "comments": "Comments",
+      "areaName": "Area",
+      "status": "Status",
+      "address": "Address",
+      "phone": "Phone",
+      "website": "Website",
+      "age": "Age",
+      "email": "Email",
+      "shortDescription": "Short description",
+      "volunteering": "Volunteering"
+    },
+    "undo": "Undo",
+    "undoQuestion": "Restore {name} to how it was before this change?",
+    "undone": "Undone",
+    "newer": "Newer",
+    "older": "Older",
+    "search": "Search",
+    "searchDogs": "Number, breed or area",
+    "searchPlaces": "Name or address",
+    "first100": "Only the first 100 are shown. Search to find others.",
+    "status": "Status",
+    "tagHint": "Leave empty if the dog has no tag. It will then have a BNB ID.",
+    "replacePhoto": "Replace the photo (optional)",
+    "replacePhotoHint": "JPEG, PNG or WebP.",
+    "location": "Location",
+    "locationHint": "Click the map to move the pin.",
+    "save": "Save changes",
+    "saved": "Saved.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "deleteDog": "Delete this dog",
+    "deletePlace": "Delete this place",
+    "deleteQuestion": "Permanently delete {name}? This can't be undone.",
+    "deleteCentreQuestion": "Permanently delete {name} and all its dogs for adoption? This can't be undone.",
+    "centreDogs": "Dogs at this centre",
+    "adoptableStatus": {
+      "available": "Looking for a home",
+      "adopted": "Adopted"
+    },
+    "waitingTitle": "Waiting for your decision",
+    "nothingWaiting": "Nothing is waiting.",
+    "otherOrganizations": "Other organizations",
+    "organizationStatus": {
+      "pending": "Waiting for approval",
+      "approved": "Public",
+      "rejected": "Not public"
+    },
+    "loginEmail": "Login email: {email}",
+    "noteSent": "Your note: {note}",
+    "changesWaiting": "Changes waiting for approval",
+    "changesHint": "Confirm new bank details with the organization by phone or in person before you approve them.",
+    "newName": "New name: {name}",
+    "newDonation": "Donation details after the change",
+    "noDonation": "None",
+    "approveChanges": "Approve changes",
+    "rejectChanges": "Reject changes",
+    "rejectChangesQuestion": "Reject these changes? Visitors will keep seeing the current details.",
+    "approve": "Approve and publish",
+    "approveQuestion": "Publish {name}? Check that the organization is real and that its bank details are correct.",
+    "reject": "Reject",
+    "rejectQuestion": "Reject {name}? The organization can correct its profile and send it again.",
+    "hide": "Take off the site",
+    "hideQuestion": "Hide {name} from visitors? The organization can correct its profile and send it again.",
+    "noteLabel": "Note to the organization (optional)",
+    "editProfile": "Edit this profile",
+    "resetPassword": "Reset password",
+    "resetPasswordQuestion": "Create a new password for {name}? The old one will stop working.",
+    "newPassword": "New password. Copy it now, because it won't be shown again.",
+    "deleteOrganization": "Delete organization",
+    "deleteOrganizationQuestion": "Permanently delete {name}, its photos and its login? This can't be undone."
   }
 }

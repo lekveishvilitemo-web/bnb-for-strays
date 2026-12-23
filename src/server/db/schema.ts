@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { Donation, PendingChanges } from "../../lib/organizations";
 
 const now = sql`(unixepoch() * 1000)`;
 
@@ -84,6 +85,99 @@ export const adoptableDogs = sqliteTable(
   ],
 );
 
+// The next four tables belong to the login system (Better Auth).
+export const users = sqliteTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
+  image: text("image"),
+  role: text("role", { enum: ["organization", "admin"] }).notNull().default("organization"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+});
+
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const accounts = sqliteTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp_ms" }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp_ms" }),
+    scope: text("scope"),
+    /** Scrambled (hashed). The real password is never stored. */
+    password: text("password"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+  },
+  (t) => [index("accounts_user_idx").on(t.userId)],
+);
+
+export const verifications = sqliteTable(
+  "verifications",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
+);
+
+export const organizations = sqliteTable(
+  "organizations",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+    name: text("name").notNull(),
+    shortDescription: text("short_description").notNull(),
+    description: text("description").notNull(),
+    logoUrl: text("logo_url"),
+    photos: text("photos", { mode: "json" }).$type<string[]>().notNull().default([]),
+    email: text("email"),
+    phone: text("phone"),
+    address: text("address"),
+    website: text("website"),
+    facebook: text("facebook"),
+    instagram: text("instagram"),
+    otherLink: text("other_link"),
+    volunteering: text("volunteering"),
+    donation: text("donation", { mode: "json" }).$type<Donation>(),
+    /** A new name or new donation details, hidden from visitors until an admin approves them. */
+    pending: text("pending", { mode: "json" }).$type<PendingChanges>(),
+    adminNote: text("admin_note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+  },
+  (t) => [
+    index("organizations_status_idx").on(t.status),
+    check("organizations_status_valid", sql`${t.status} in ('pending', 'approved', 'rejected')`),
+  ],
+);
+
 /** What each visitor sent, and the profile before it changed, so an admin can undo it. */
 export const submissions = sqliteTable(
   "submissions",
@@ -96,13 +190,16 @@ export const submissions = sqliteTable(
         "establishment_created",
         "adoptable_dog_created",
         "adoptable_dog_adopted",
+        "organization_updated",
       ],
     }).notNull(),
     dogId: integer("dog_id").references(() => dogs.id, { onDelete: "cascade" }),
     establishmentId: integer("establishment_id").references(() => establishments.id, { onDelete: "cascade" }),
     adoptableDogId: integer("adoptable_dog_id").references(() => adoptableDogs.id, { onDelete: "cascade" }),
+    organizationId: integer("organization_id").references(() => organizations.id, { onDelete: "cascade" }),
     data: text("data", { mode: "json" }).notNull(),
     previous: text("previous", { mode: "json" }),
+    undoneAt: integer("undone_at", { mode: "timestamp_ms" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
   },
   (t) => [index("submissions_dog_idx").on(t.dogId), index("submissions_created_idx").on(t.createdAt)],

@@ -38,7 +38,21 @@ const statusCodes: Partial<Record<FormError, number>> = {
   duplicate: 409,
   unknownId: 404,
   missing: 404,
+  emailTaken: 409,
+  loginFailed: 401,
+  tooManyLogins: 429,
+  signedOut: 401,
+  forbidden: 403,
+  changed: 409,
+  undoNewer: 409,
 };
+
+/** Browsers always say which site a form comes from. Refuses forms sent from other websites. */
+function isFromAnotherSite(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  return !URL.canParse(origin) || new URL(origin).host !== request.headers.get("host");
+}
 
 export type SentPhoto = {
   given: boolean;
@@ -52,9 +66,19 @@ export async function handleForm<S extends z.ZodObject, T>(
   schema: S,
   check: (fields: z.infer<S>) => T,
   save: (data: T, photo: SentPhoto) => Promise<Response>,
+  {
+    authorize,
+    limit = withinReportLimit,
+  }: {
+    /** Runs before anything else and throws when the person may not use this form. */
+    authorize?: () => Promise<void>;
+    limit?: (request: Request) => Promise<boolean>;
+  } = {},
 ) {
   let storedPhoto: string | null = null;
   try {
+    if (isFromAnotherSite(request)) throw new FormRejected("forbidden");
+    await authorize?.();
     if (Number(request.headers.get("content-length") ?? 0) > MAX_PHOTO_BYTES + 100_000) {
       throw new FormRejected("photoTooLarge");
     }
@@ -70,7 +94,7 @@ export async function handleForm<S extends z.ZodObject, T>(
     const data = check(fields.data);
 
     if (!(await passesChallenge(guard.data.altcha))) throw new FormRejected("spam");
-    if (!(await withinReportLimit(request))) throw new FormRejected("tooMany");
+    if (!(await limit(request))) throw new FormRejected("tooMany");
 
     const entry = form.get("photo");
     const file = entry instanceof File && entry.size > 0 ? entry : null;

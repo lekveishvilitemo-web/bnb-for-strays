@@ -5,7 +5,7 @@ const sizes = {
   tablet: { width: 820, height: 1180 },
   phone: { width: 375, height: 740 },
 };
-const paths = ["", "/map", "/organizations", "/contribute", "/about"];
+const paths = ["", "/map", "/organizations", "/contribute", "/about", "/account/login", "/account/register"];
 
 function collectErrors(page: Page) {
   const errors: string[] = [];

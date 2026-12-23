@@ -14,15 +14,26 @@ import {
   LocationField,
   PhotoField,
   primaryLink,
+  SavedNotice,
   type ChosenPhoto,
 } from "../forms/fields";
 import { FormFailed, useSendForm } from "../forms/send-form";
 
-export function EstablishmentForm({ type }: { type: EstablishmentType }) {
+export function EstablishmentForm({
+  type,
+  place,
+}: {
+  type: EstablishmentType;
+  /** Given when an admin edits an existing place. */
+  place?: EstablishmentProfile;
+}) {
+  const ta = useTranslations("Admin");
   const t = useTranslations("Place");
   const [photo, setPhoto] = useState<ChosenPhoto | null>(null);
-  const [location, setLocation] = useState<Coordinates | null>(null);
-  const { sending, error, setError, result, send } = useSendForm<EstablishmentProfile>("/api/establishments");
+  const [location, setLocation] = useState<Coordinates | null>(place ? { lat: place.lat, lng: place.lng } : null);
+  const { sending, error, setError, result, send } = useSendForm<EstablishmentProfile>(
+    place ? `/api/admin/places/${place.id}/edit` : "/api/establishments",
+  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +51,7 @@ export function EstablishmentForm({ type }: { type: EstablishmentType }) {
     });
   }
 
-  if (result) {
+  if (result && !place) {
     return (
       <FormSuccess
         title={t("success")}
@@ -63,26 +74,27 @@ export function EstablishmentForm({ type }: { type: EstablishmentType }) {
   return (
     <form onSubmit={submit} noValidate className="max-w-2xl space-y-8">
       <Field id="name" label={t(`nameLabel.${type}`)}>
-        <input id="name" name="name" maxLength={120} autoComplete="off" className={inputClass} />
+        <input id="name" name="name" defaultValue={place?.name} maxLength={120} autoComplete="off" className={inputClass} />
       </Field>
-      <PhotoField label={t("photo")} hint={t("photoHint")} photo={photo} onChange={setPhoto} onError={setError} />
+      <PhotoField label={t("photo")} hint={t("photoHint")} photo={photo} current={place?.photoUrl} removable onChange={setPhoto} onError={setError} />
       <Field id="description" label={t("descriptionLabel")} hint={t(`descriptionHint.${type}`)}>
-        <textarea id="description" name="description" rows={4} maxLength={1500} aria-describedby="description-hint" className={inputClass} />
+        <textarea id="description" name="description" defaultValue={place?.description ?? ""} rows={4} maxLength={1500} aria-describedby="description-hint" className={inputClass} />
       </Field>
       <LocationField label={t("location")} hint={t("locationHint")} category={typeCategory[type]} value={location} onChange={setLocation}>
         <Field id="address" label={t("addressLabel")} hint={t("addressHint")}>
-          <input id="address" name="address" maxLength={200} autoComplete="off" aria-describedby="address-hint" className={inputClass} />
+          <input id="address" name="address" defaultValue={place?.address} maxLength={200} autoComplete="off" aria-describedby="address-hint" className={inputClass} />
         </Field>
       </LocationField>
       <div className="grid gap-8 sm:grid-cols-2">
         <Field id="phone" label={t("phoneLabel")}>
-          <input id="phone" name="phone" type="tel" maxLength={30} autoComplete="off" className={inputClass} />
+          <input id="phone" name="phone" type="tel" defaultValue={place?.phone ?? ""} maxLength={30} autoComplete="off" className={inputClass} />
         </Field>
         <Field id="website" label={t("websiteLabel")}>
-          <input id="website" name="website" inputMode="url" maxLength={300} autoComplete="off" className={inputClass} />
+          <input id="website" name="website" inputMode="url" defaultValue={place?.website ?? ""} maxLength={300} autoComplete="off" className={inputClass} />
         </Field>
       </div>
-      <FormEnd error={error} sending={sending} label={t(`submit.${type}`)} />
+      {result && !sending && !error && <SavedNotice>{ta("saved")}</SavedNotice>}
+      <FormEnd error={error} sending={sending} label={place ? ta("save") : t(`submit.${type}`)} />
     </form>
   );
 }

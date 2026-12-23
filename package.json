@@ -9,12 +9,14 @@
     "lint": "eslint",
     "test": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "admin:setup": "tsx --env-file-if-exists=.env.local scripts/ensure-admin.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "@vercel/blob": "^3.0.1",
     "altcha-lib": "^2.10.0",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",

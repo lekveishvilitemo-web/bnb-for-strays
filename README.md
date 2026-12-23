@@ -16,6 +16,25 @@ npm run dev
 
 Then open http://localhost:3000. This uses a local database file in `data/`, separate from the live site.
 
+## Admin login
+
+The admin login is never stored in the code. It comes from two private settings:
+
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD` (at least 12 characters)
+
+On the live site, add them under Environment Variables in the Vercel project settings, then deploy again. On your computer, put them in `.env.local` and run `npm run admin:setup`. To change the login, change the settings and repeat the step. Then log in at `/en/account/login`.
+
+## Settings on Vercel
+
+| Name | What it is for |
+|---|---|
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Database |
+| `BLOB_READ_WRITE_TOKEN` | Photo storage |
+| `FORM_SECRET` | Spam protection |
+| `AUTH_SECRET` | Login sessions |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin login |
+
 ## Tests
 
 The tests use Microsoft Edge and a separate test database.
