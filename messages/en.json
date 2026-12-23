@@ -1,0 +1,89 @@
+{
+  "Meta": {
+    "description": "A free community map for helping stray dogs across Georgia."
+  },
+  "Common": {
+    "skipToContent": "Skip to content",
+    "logoAlt": "Black and brown Dachshund and Chihuahua, the BnB For Strays logo"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "map": "Map",
+    "organizations": "Organizations & Charities",
+    "contribute": "Add Information",
+    "about": "About",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "freeNote": "Free to use. Built by the community."
+  },
+  "Home": {
+    "title": "Every stray has a story. Help us keep track of it.",
+    "intro": "BnB For Strays is a free community map of Georgia's street dogs and the places that help them.",
+    "ctaMap": "Explore the map",
+    "ctaContribute": "Report a dog",
+    "heroAlt": "A brown, black and white street dog resting by some steps in Tbilisi",
+    "whyTitle": "Why we exist",
+    "whyBody1": "Many people in Georgia feed, treat and look out for the dogs on their street. But what they know often stays on that street.",
+    "whyBody2": "When it is shared, a neighbour can recognize a dog, notice that it needs a vet, or help it find a home.",
+    "whyAlt": "A white street dog lying on the ground in Tbilisi and looking up at the camera",
+    "goalsTitle": "What we want to achieve",
+    "goal1Title": "Make dogs recognizable",
+    "goal1Body": "One profile for each dog, found by its ear tag number or by an ID we generate.",
+    "goal2Title": "Make help easy to find",
+    "goal2Body": "Vets, pet shops and adoption centres together on one map.",
+    "goal3Title": "Bring people together",
+    "goal3Body": "A direct route to organizations that need volunteers and donations.",
+    "howTitle": "How it works",
+    "step1Title": "Spot a dog",
+    "step1Body": "Take a photo from a safe distance and check for a tag on its ear.",
+    "step2Title": "Mark the place",
+    "step2Body": "Choose the street or neighbourhood on the map. You don't need an account.",
+    "step3Title": "Keep it up to date",
+    "step3Body": "If the dog is already listed, your report updates where it was last seen.",
+    "helpTitle": "Ways you can help",
+    "help1Title": "Share what you know",
+    "help1Body": "Add a dog, a vet, a pet shop or an adoption centre.",
+    "help1Link": "Add information",
+    "help2Title": "Volunteer or donate",
+    "help2Body": "Find an organization and support it directly.",
+    "help2Link": "See organizations",
+    "help3Title": "Look around you",
+    "help3Body": "See which dogs have been reported in your neighbourhood.",
+    "help3Link": "Open the map"
+  },
+  "Map": {
+    "title": "Map",
+    "intro": "Stray dogs, vets, pet shops and adoption centres across Georgia."
+  },
+  "Organizations": {
+    "title": "Organizations & Charities",
+    "intro": "Groups helping stray animals, and how you can support them."
+  },
+  "Contribute": {
+    "title": "Add Information",
+    "intro": "Report a dog or add a place that helps animals. No account needed."
+  },
+  "About": {
+    "title": "About",
+    "intro": "BnB For Strays is a non-commercial student project about stray dogs in Georgia.",
+    "communityTitle": "Information from the community",
+    "communityBody": "Dog and place listings are added by visitors, so they may be incomplete or out of date. Contact a vet or organization directly before relying on them.",
+    "privacyTitle": "Location privacy",
+    "privacyBody": "Dogs are shown at street or neighbourhood level, never at an exact home address. We don't ask for your current location automatically.",
+    "creditsTitle": "Photo credits",
+    "creditsBody": "The photos have been resized and may appear cropped.",
+    "creditResting": "Dog on Botanikuri Street, Tbilisi",
+    "creditWhite": "White street dog, Tbilisi"
+  },
+  "Pending": {
+    "title": "This page is still being built",
+    "body": "It will be added in an upcoming development stage."
+  },
+  "NotFound": {
+    "title": "We couldn't find that page",
+    "body": "The link may be old or mistyped.",
+    "back": "Back to home"
+  }
+}
