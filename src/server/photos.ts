@@ -4,7 +4,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, put } from "@vercel/blob";
 import sharp from "sharp";
-import { ReportRejected } from "./dogs";
+import { FormRejected } from "./form-rejected";
 
 const ALLOWED_FORMATS = new Set(["jpeg", "png", "webp"]);
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
@@ -17,7 +17,7 @@ const uploadDir = () =>
  * removes hidden data such as the GPS position a phone may add.
  */
 async function cleanPhoto(file: File) {
-  if (file.size > MAX_PHOTO_BYTES) throw new ReportRejected("photoTooLarge");
+  if (file.size > MAX_PHOTO_BYTES) throw new FormRejected("photoTooLarge");
   try {
     const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 50_000_000 });
     const { format } = await image.metadata();
@@ -28,7 +28,7 @@ async function cleanPhoto(file: File) {
       .webp({ quality: 80 })
       .toBuffer();
   } catch {
-    throw new ReportRejected("photoInvalid");
+    throw new FormRejected("photoInvalid");
   }
 }
 

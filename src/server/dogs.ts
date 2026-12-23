@@ -6,18 +6,12 @@ import {
   type DogStatus,
   type Gender,
   type Identifier,
-  type ReportError,
   type ReportResult,
 } from "@/lib/dogs";
 import { roundToStreet, type Coordinates } from "@/lib/map";
 import { getDb } from "./db";
 import { counters, dogs, submissions } from "./db/schema";
-
-export class ReportRejected extends Error {
-  constructor(readonly code: ReportError) {
-    super(code);
-  }
-}
+import { FormRejected } from "./form-rejected";
 
 type DogRow = typeof dogs.$inferSelect;
 
@@ -66,10 +60,10 @@ export type DogReport = {
 
 /** Checks that need no photo, so a bad report is refused before anything is stored. */
 export function assertComplete(report: DogReport, exists: boolean, hasPhoto: boolean) {
-  if (!exists && report.identifier?.type === "internal") throw new ReportRejected("unknownId");
-  if (!exists && !hasPhoto) throw new ReportRejected("photoRequired");
+  if (!exists && report.identifier?.type === "internal") throw new FormRejected("unknownId");
+  if (!exists && !hasPhoto) throw new FormRejected("photoRequired");
   const leavesMap = exists && (report.status === "adopted" || report.status === "deceased");
-  if (!report.location && !leavesMap) throw new ReportRejected("locationRequired");
+  if (!report.location && !leavesMap) throw new FormRejected("locationRequired");
 }
 
 export async function saveDogReport(report: DogReport, photoUrl: string | null): Promise<ReportResult> {
@@ -88,7 +82,7 @@ export async function saveDogReport(report: DogReport, photoUrl: string | null):
         let tagNumber = existing.tagNumber;
         if (report.addedTag && report.addedTag !== tagNumber) {
           const owner = await tx.query.dogs.findFirst({ where: eq(dogs.tagNumber, report.addedTag) });
-          if (tagNumber || owner) throw new ReportRejected("tagTaken");
+          if (tagNumber || owner) throw new FormRejected("tagTaken");
           tagNumber = report.addedTag;
         }
         // Empty answers leave the existing information unchanged.

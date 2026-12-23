@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { dogIdentifier } from "@/lib/dogs";
-import { categories, type Category, type MapItem, type Place } from "@/lib/map";
+import { categories, itemTitle, type Category, type MapItem, type Place } from "@/lib/map";
 import { DogDetails } from "../dogs/dog-details";
+import { EstablishmentDetails } from "../establishments/establishment-details";
 import { Modal } from "../modal";
 import { CategoryIcon } from "./category-style";
 import { PlaceSearch } from "./place-search";
@@ -14,6 +14,10 @@ import { PreviewCard } from "./preview-card";
 
 const LeafletMap = dynamic(() => import("./leaflet-map"), { ssr: false });
 const NO_ITEMS: MapItem[] = [];
+const formType = { strays: "dog", vets: "vet", petshops: "petshop", adoption: "adoption" } as const;
+
+const withoutDog = (item: MapItem, dogId: number): MapItem =>
+  item.kind === "establishment" ? { ...item, dogs: item.dogs.filter((dog) => dog.id !== dogId) } : item;
 
 type Loaded = { key: string; items: MapItem[] | null };
 
@@ -93,7 +97,7 @@ export function MapExplorer() {
           {current?.items?.length === 0 && (
             <span className="pointer-events-auto inline-block rounded-2xl bg-paper px-4 py-2 text-sm shadow">
               {t(`empty.${category}`)}{" "}
-              <Link href="/contribute" className="font-medium text-forest underline underline-offset-4">
+              <Link href={{ pathname: "/contribute", query: { type: formType[category] } }} className="font-medium text-forest underline underline-offset-4">
                 {t("emptyLink")}
               </Link>
             </span>
@@ -105,14 +109,25 @@ export function MapExplorer() {
             item={selected}
             category={category}
             onClose={() => setSelected(null)}
-            onOpen={selected.kind === "dog" ? () => setProfileOpen(true) : undefined}
+            onOpen={() => setProfileOpen(true)}
           />
         )}
       </div>
 
-      {profileOpen && selected?.kind === "dog" && (
-        <Modal label={dogIdentifier(selected)} onClose={() => setProfileOpen(false)}>
-          <DogDetails dog={selected} heading="h2" />
+      {profileOpen && selected && (
+        <Modal label={itemTitle(selected)} onClose={() => setProfileOpen(false)}>
+          {selected.kind === "dog" ? (
+            <DogDetails dog={selected} heading="h2" />
+          ) : (
+            <EstablishmentDetails
+              place={selected}
+              heading="h2"
+              onDogAdopted={(dogId) => {
+                setSelected((item) => item && withoutDog(item, dogId));
+                setLoaded((data) => data && { ...data, items: data.items?.map((item) => withoutDog(item, dogId)) ?? null });
+              }}
+            />
+          )}
         </Modal>
       )}
     </div>

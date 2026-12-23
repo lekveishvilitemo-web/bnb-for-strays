@@ -44,20 +44,4 @@ export function parseIdentifier(input: string): Identifier | null {
   return /^[A-Z0-9]{2,20}$/.test(value) ? { type: "tag", value } : null;
 }
 
-export const reportErrors = [
-  "invalidIdentifier",
-  "unknownId",
-  "tagTaken",
-  "photoRequired",
-  "photoInvalid",
-  "photoTooLarge",
-  "locationRequired",
-  "locationOutside",
-  "tooMany",
-  "spam",
-  "invalid",
-  "server",
-] as const;
-export type ReportError = (typeof reportErrors)[number];
-
 export type ReportResult = { outcome: "created" | "updated"; dog: DogProfile };

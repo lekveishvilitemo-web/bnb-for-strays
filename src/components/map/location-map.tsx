@@ -3,20 +3,22 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { useTranslations } from "next-intl";
-import type { Coordinates, Place } from "@/lib/map";
+import type { Category, Coordinates, Place } from "@/lib/map";
 import { createGeorgiaMap, pinIcon } from "./base-map";
 
 export default function LocationMap({
+  category,
   value,
   place,
   onChange,
 }: {
+  category: Category;
   value: Coordinates | null;
   place: Place | null;
   onChange: (value: Coordinates) => void;
 }) {
   const t = useTranslations("Map");
-  const tr = useTranslations("Report");
+  const tr = useTranslations("Form");
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const zoomIn = t("zoomIn");
@@ -42,14 +44,14 @@ export default function LocationMap({
   useEffect(() => {
     if (!map.current || !value) return;
     const marker = L.marker([value.lat, value.lng], {
-      icon: pinIcon("strays"),
+      icon: pinIcon(category),
       interactive: false,
       keyboard: false,
     }).addTo(map.current);
     return () => {
       marker.remove();
     };
-  }, [value]);
+  }, [category, value]);
 
   return (
     <>

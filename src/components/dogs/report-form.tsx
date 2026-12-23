@@ -1,44 +1,22 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { dogIdentifier, genders, parseIdentifier, statuses, type DogProfile, type ReportResult } from "@/lib/dogs";
+import { isInGeorgia, type Coordinates } from "@/lib/map";
 import {
-  dogIdentifier,
-  genders,
-  parseIdentifier,
-  statuses,
-  type DogProfile,
-  type ReportError,
-  type ReportResult,
-} from "@/lib/dogs";
-import { isInGeorgia, type Coordinates, type Place } from "@/lib/map";
-import { PlaceSearch } from "../map/place-search";
-import { ReportFailed, shrinkPhoto, submitReport } from "./submit-report";
-
-const LocationMap = dynamic(() => import("../map/location-map"), {
-  ssr: false,
-  loading: () => <div className="h-80 rounded-3xl bg-sand" />,
-});
-
-const inputClass = "mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3";
-
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div>
-      <label htmlFor={id} className="font-bold">
-        {label}
-      </label>
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-soft">
-          {hint}
-        </p>
-      )}
-      {children}
-    </div>
-  );
-}
+  attach,
+  Field,
+  FormEnd,
+  FormSuccess,
+  inputClass,
+  LocationField,
+  PhotoField,
+  primaryLink,
+  type ChosenPhoto,
+} from "../forms/fields";
+import { failureCode, FormFailed, useSendForm } from "../forms/send-form";
 
 export function ReportForm({ initialIdentifier }: { initialIdentifier: string }) {
   const t = useTranslations("Report");
@@ -46,14 +24,10 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [known, setKnown] = useState<DogProfile | null>(null);
   const [status, setStatus] = useState<string>("active");
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  const [photo, setPhoto] = useState<ChosenPhoto | null>(null);
   const [location, setLocation] = useState<Coordinates | null>(null);
-  const [place, setPlace] = useState<Place | null>(null);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<ReportError | null>(null);
-  const [result, setResult] = useState<ReportResult | null>(null);
+  const { sending, error, setError, result, send } = useSendForm<ReportResult>("/api/dogs");
   const checked = useRef<{ text: string; dog: DogProfile | null }>({ text: "", dog: null });
-  const message = useRef<HTMLDivElement>(null);
 
   const lookUp = useCallback(async (text: string): Promise<DogProfile | null> => {
     const value = text.trim();
@@ -61,11 +35,11 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
     let dog: DogProfile | null = null;
     if (value) {
       const parsed = parseIdentifier(value);
-      if (!parsed) throw new ReportFailed("invalidIdentifier");
+      if (!parsed) throw new FormFailed("invalidIdentifier");
       const response = await fetch(`/api/dogs/${parsed.value}`);
       if (response.ok) dog = await response.json();
-      else if (response.status !== 404) throw new ReportFailed("server");
-      else if (parsed.type === "internal") throw new ReportFailed("unknownId");
+      else if (response.status !== 404) throw new FormFailed("server");
+      else if (parsed.type === "internal") throw new FormFailed("unknownId");
     }
     checked.current = { text: value, dog };
     return dog;
@@ -83,11 +57,11 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
         checked.current = { text: "", dog: null };
         setKnown(null);
         setStatus("active");
-        setError(failure instanceof ReportFailed ? failure.code : "server");
+        setError(failureCode(failure));
         return undefined;
       }
     },
-    [lookUp],
+    [lookUp, setError],
   );
 
   useEffect(() => {
@@ -97,76 +71,36 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
     return () => clearTimeout(timer);
   }, [initialIdentifier, applyLookup]);
 
-  useEffect(() => {
-    if (error || result) message.current?.focus();
-  }, [error, result]);
-
-  useEffect(() => () => {
-    if (photo) URL.revokeObjectURL(photo.url);
-  }, [photo]);
-
-  async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return setPhoto(null);
-    try {
-      const blob = await shrinkPhoto(file);
-      setPhoto({ blob, url: URL.createObjectURL(blob) });
-      setError(null);
-    } catch {
-      setPhoto(null);
-      setError("photoInvalid");
-    }
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setError(null);
-    setSending(true);
-    try {
+    void send(async () => {
       const dog = identifier.trim() === checked.current.text ? known : await applyLookup(identifier);
-      if (dog === undefined) return;
+      if (dog === undefined) return null;
       const leavesMap = dog && status !== "active";
-      if (!dog && !photo) throw new ReportFailed("photoRequired");
-      if (!location && !leavesMap) throw new ReportFailed("locationRequired");
-      if (location && !isInGeorgia(location)) throw new ReportFailed("locationOutside");
-
-      if (photo) form.set("photo", photo.blob, "photo.jpg");
-      else form.delete("photo");
-      if (location) {
-        form.set("lat", String(location.lat));
-        form.set("lng", String(location.lng));
-      }
-      setResult(await submitReport(form));
-    } catch (failure) {
-      setError(failure instanceof ReportFailed ? failure.code : "server");
-    } finally {
-      setSending(false);
-    }
+      if (!dog && !photo) throw new FormFailed("photoRequired");
+      if (!location && !leavesMap) throw new FormFailed("locationRequired");
+      if (location && !isInGeorgia(location)) throw new FormFailed("locationOutside");
+      return attach(form, photo, location);
+    });
   }
 
   if (result) {
     const id = dogIdentifier(result.dog);
     return (
-      <div ref={message} tabIndex={-1} role="status" className="rounded-3xl bg-mint p-7 outline-none sm:p-10">
-        <h2 className="text-2xl font-bold">{t(`success.${result.outcome}`)}</h2>
-        <p className="mt-3 text-3xl font-bold">{id}</p>
-        {result.outcome === "created" && !result.dog.tagNumber && <p className="mt-2">{t("success.keepId")}</p>}
-        {result.dog.status !== "active" && <p className="mt-2">{t("success.offMap")}</p>}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={`/dogs/${id}`} className="rounded-full bg-forest px-6 py-3 font-medium text-white hover:bg-forest-dark">
-            {t("success.view")}
-          </Link>
-          {/* A full reload gives the next report an empty form. */}
-          <button
-            type="button"
-            onClick={() => window.location.assign(window.location.pathname)}
-            className="rounded-full bg-paper px-6 py-3 font-medium hover:bg-sand"
-          >
-            {t("success.another")}
-          </button>
-        </div>
-      </div>
+      <FormSuccess
+        title={t(`success.${result.outcome}`)}
+        name={id}
+        notes={[
+          result.outcome === "created" && !result.dog.tagNumber && t("success.keepId"),
+          result.dog.status !== "active" && t("success.offMap"),
+        ]}
+        another={t("success.another")}
+      >
+        <Link href={`/dogs/${id}`} className={primaryLink}>
+          {t("success.view")}
+        </Link>
+      </FormSuccess>
     );
   }
 
@@ -225,38 +159,19 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
         </Field>
       )}
 
-      <Field id="photo" label={known ? t("photoOptional") : t("photo")} hint={t("photoHint")}>
-        <input
-          id="photo"
-          name="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={choosePhoto}
-          aria-describedby="photo-hint"
-          className={`${inputClass} file:mr-4 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:font-medium`}
-        />
-        {photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.url} alt={t("photoPreview")} className="mt-3 max-h-64 rounded-2xl" />
-        )}
-      </Field>
+      <PhotoField
+        label={known ? t("photoOptional") : t("photo")}
+        hint={t("photoHint")}
+        photo={photo}
+        onChange={setPhoto}
+        onError={setError}
+      />
 
-      <fieldset>
-        <legend className="font-bold">{t("location")}</legend>
-        <p className="mt-1 mb-3 text-sm text-soft">{t("locationHint")}</p>
-        <div className="mb-3">
-          <PlaceSearch onChoose={setPlace} />
-        </div>
-        <LocationMap value={location} place={place} onChange={setLocation} />
-        <p role="status" className="mt-1 text-sm text-soft">
-          {location ? t("locationChosen") : ""}
-        </p>
-        <div className="mt-4">
-          <Field id="areaName" label={t("area")} hint={t("areaHint")}>
-            <input id="areaName" name="areaName" maxLength={120} aria-describedby="areaName-hint" className={inputClass} />
-          </Field>
-        </div>
-      </fieldset>
+      <LocationField label={t("location")} hint={t("locationHint")} category="strays" value={location} onChange={setLocation}>
+        <Field id="areaName" label={t("area")} hint={t("areaHint")}>
+          <input id="areaName" name="areaName" maxLength={120} aria-describedby="areaName-hint" className={inputClass} />
+        </Field>
+      </LocationField>
 
       {known && <p className="rounded-2xl bg-sand px-4 py-3 text-sm">{t("blankUnchanged")}</p>}
 
@@ -288,23 +203,7 @@ export function ReportForm({ initialIdentifier }: { initialIdentifier: string })
         <textarea id="comments" name="comments" rows={3} maxLength={600} aria-describedby="comments-hint" className={inputClass} />
       </Field>
 
-      <div aria-hidden="true" className="absolute -left-[9999px]">
-        <input name="homepage" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      {error && (
-        <div ref={message} tabIndex={-1} role="alert" className="rounded-2xl border border-clay bg-paper px-5 py-4 font-medium text-clay">
-          {t(`errors.${error}`)}
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={sending}
-        className="rounded-full bg-forest px-8 py-3.5 font-medium text-white hover:bg-forest-dark disabled:opacity-60"
-      >
-        {sending ? t("sending") : known ? t("submitUpdate") : t("submitNew")}
-      </button>
+      <FormEnd error={error} sending={sending} label={known ? t("submitUpdate") : t("submitNew")} />
     </form>
   );
 }

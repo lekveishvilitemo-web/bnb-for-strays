@@ -1,4 +1,5 @@
 import { dogIdentifier, type DogProfile } from "./dogs";
+import type { EstablishmentProfile } from "./establishments";
 
 export const categories = ["strays", "vets", "petshops", "adoption"] as const;
 export type Category = (typeof categories)[number];
@@ -6,16 +7,7 @@ export type Category = (typeof categories)[number];
 export type Coordinates = { lat: number; lng: number };
 export type Place = Coordinates & { id: number; name: string };
 
-export type MapItem =
-  | ({ kind: "dog" } & DogProfile)
-  | (Coordinates & {
-      kind: "establishment";
-      id: number;
-      photoUrl: string | null;
-      name: string;
-      address: string;
-      phone: string | null;
-    });
+export type MapItem = ({ kind: "dog" } & DogProfile) | ({ kind: "establishment" } & EstablishmentProfile);
 
 export const itemTitle = (item: MapItem) => (item.kind === "dog" ? dogIdentifier(item) : item.name);
 

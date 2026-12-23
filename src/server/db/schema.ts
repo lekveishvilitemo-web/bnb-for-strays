@@ -59,13 +59,48 @@ export const establishments = sqliteTable(
   ],
 );
 
+/** Dogs an adoption centre is looking for homes for. Separate from the street dogs on the map. */
+export const adoptableDogs = sqliteTable(
+  "adoptable_dogs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    establishmentId: integer("establishment_id")
+      .notNull()
+      .references(() => establishments.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    photoUrl: text("photo_url").notNull(),
+    breed: text("breed"),
+    gender: text("gender", { enum: ["male", "female", "unknown"] }).notNull().default("unknown"),
+    age: text("age"),
+    description: text("description"),
+    status: text("status", { enum: ["available", "adopted"] }).notNull().default("available"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now),
+  },
+  (t) => [
+    index("adoptable_dogs_establishment_idx").on(t.establishmentId),
+    check("adoptable_dogs_status_valid", sql`${t.status} in ('available', 'adopted')`),
+    check("adoptable_dogs_gender_valid", sql`${t.gender} in ('male', 'female', 'unknown')`),
+  ],
+);
+
 /** What each visitor sent, and the profile before it changed, so an admin can undo it. */
 export const submissions = sqliteTable(
   "submissions",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    kind: text("kind", { enum: ["dog_created", "dog_updated"] }).notNull(),
+    kind: text("kind", {
+      enum: [
+        "dog_created",
+        "dog_updated",
+        "establishment_created",
+        "adoptable_dog_created",
+        "adoptable_dog_adopted",
+      ],
+    }).notNull(),
     dogId: integer("dog_id").references(() => dogs.id, { onDelete: "cascade" }),
+    establishmentId: integer("establishment_id").references(() => establishments.id, { onDelete: "cascade" }),
+    adoptableDogId: integer("adoptable_dog_id").references(() => adoptableDogs.id, { onDelete: "cascade" }),
     data: text("data", { mode: "json" }).notNull(),
     previous: text("previous", { mode: "json" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),

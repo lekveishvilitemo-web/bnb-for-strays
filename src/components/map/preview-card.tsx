@@ -14,8 +14,8 @@ export function PreviewCard({
   item: MapItem;
   category: Category;
   onClose: () => void;
-  /** Opens the full profile. Missing for categories that have none yet. */
-  onOpen?: () => void;
+  /** Opens the full profile. */
+  onOpen: () => void;
 }) {
   const t = useTranslations("Map");
   const format = useFormatter();
@@ -56,15 +56,13 @@ export function PreviewCard({
             {line}
           </p>
         ))}
-        {onOpen && (
-          <button
-            type="button"
-            onClick={onOpen}
-            className="mt-1 text-left text-sm font-medium text-forest underline underline-offset-4 after:absolute after:inset-0 after:rounded-3xl"
-          >
-            {t("viewProfile")}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="mt-1 text-left text-sm font-medium text-forest underline underline-offset-4 after:absolute after:inset-0 after:rounded-3xl"
+        >
+          {t("viewProfile")}
+        </button>
       </div>
       <button
         type="button"

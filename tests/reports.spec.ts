@@ -1,50 +1,16 @@
-import { solveChallenge } from "altcha-lib/v1";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import sharp from "sharp";
 import { expect, test } from "./fixtures";
+import { dropPin, makePhoto, sendTo, solve, type Fields } from "./helpers";
 
-type Fields = Record<string, string>;
 const VAKE = { lat: "41.71012", lng: "44.75049" };
 const SABURTALO = { lat: "41.72831", lng: "44.71772" };
 
-const makePhoto = (color: string) =>
-  sharp({ create: { width: 2400, height: 1600, channels: 3, background: color } })
-    .withExif({ IFD0: { Copyright: "hidden-data" } })
-    .jpeg()
-    .toBuffer();
-
-async function solve(request: APIRequestContext) {
-  const c = await (await request.get("/api/challenge")).json();
-  const solution = await solveChallenge(c.challenge, c.salt, c.algorithm, c.maxnumber).promise;
-  return Buffer.from(
-    JSON.stringify({ algorithm: c.algorithm, challenge: c.challenge, number: solution!.number, salt: c.salt, signature: c.signature }),
-  ).toString("base64");
-}
-
-let visitor = 0;
-async function send(request: APIRequestContext, fields: Fields, photo?: Buffer | null, address?: string) {
-  const response = await request.post("/api/dogs", {
-    headers: { "x-real-ip": address ?? `10.0.0.${++visitor}` },
-    multipart: {
-      altcha: await solve(request),
-      ...fields,
-      ...(photo && { photo: { name: "dog.jpg", mimeType: "image/jpeg", buffer: photo } }),
-    },
-  });
-  return { status: response.status(), body: await response.json() };
-}
+const send = (request: APIRequestContext, fields: Fields, photo?: Buffer | null, address?: string) =>
+  sendTo("/api/dogs", request, fields, photo, address);
 
 const mapDogs = async (request: APIRequestContext) =>
   (await (await request.get("/api/map?category=strays")).json()) as { id: number; tagNumber: string; internalId: string; lat: number }[];
-
-async function dropPin(page: Page) {
-  const map = page.getByRole("region", { name: "Choose a location" });
-  await map.scrollIntoViewIfNeeded();
-  await expect(map.locator(".leaflet-tile").first()).toBeAttached();
-  const box = (await map.boundingBox())!;
-  await map.click({ position: { x: box.width / 2, y: box.height / 2 } });
-  await expect(page.getByText("Location chosen.")).toBeVisible();
-}
 
 test("an existing tag updates the dog and moves it, however the tag is typed", async ({ request }) => {
   const photo = await makePhoto("brown");

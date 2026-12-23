@@ -101,8 +101,22 @@
   },
   "Contribute": {
     "title": "Add Information",
-    "intro": "Tell us about a dog you've seen. No account needed.",
-    "dogTitle": "Report a dog"
+    "intro": "Report a dog or add a place that helps animals. No account needed.",
+    "chooseForm": "What would you like to add?",
+    "form": {
+      "dog": "Dog",
+      "vet": "Veterinary clinic",
+      "petshop": "Pet shop",
+      "adoption": "Adoption centre"
+    },
+    "heading": {
+      "dog": "Report a dog",
+      "vet": "Add a veterinary clinic",
+      "petshop": "Add a pet shop",
+      "adoption": "Add an adoption centre"
+    },
+    "adoptableTitle": "Add a dog for adoption",
+    "adoptableIntro": "This dog will be listed at {name}. No account needed."
   },
   "About": {
     "title": "About",
@@ -168,12 +182,8 @@
     "photo": "Photo (required)",
     "photoOptional": "New photo (optional)",
     "photoHint": "JPEG, PNG or WebP. Keep a safe distance, and avoid showing people's faces.",
-    "photoPreview": "Your chosen photo",
     "location": "Where did you see it?",
     "locationHint": "Search for a place, then click the map to drop a pin. We only save the position to about 100 metres.",
-    "locationMap": "Choose a location",
-    "useCentre": "Put the pin at the centre of the map",
-    "locationChosen": "Location chosen.",
     "area": "Neighbourhood or street (optional)",
     "areaHint": "For example, Vake. Don't enter a house number.",
     "blankUnchanged": "Fill in only what has changed. Anything you leave empty stays as it is.",
@@ -183,7 +193,6 @@
     "temperamentHint": "For example, friendly, shy or nervous around people.",
     "healthHint": "Injuries, illness or treatment you know about.",
     "commentsHint": "Anything else that could help. Don't include private details about people.",
-    "sending": "Sending...",
     "submitNew": "Add this dog",
     "submitUpdate": "Send update",
     "success": {
@@ -193,7 +202,14 @@
       "offMap": "The dog no longer appears on the map, but its profile has been kept.",
       "view": "View profile",
       "another": "Report another dog"
-    },
+    }
+  },
+  "Form": {
+    "photoPreview": "Your chosen photo",
+    "locationMap": "Choose a location",
+    "useCentre": "Put the pin at the centre of the map",
+    "locationChosen": "Location chosen.",
+    "sending": "Sending...",
     "errors": {
       "invalidIdentifier": "Check the number. It can only contain English letters and digits.",
       "unknownId": "We couldn't find that BNB ID. Check it, or leave the field empty if the dog is new.",
@@ -201,12 +217,85 @@
       "photoRequired": "Add a photo of the dog.",
       "photoInvalid": "We couldn't read that photo. Choose a JPEG, PNG or WebP file.",
       "photoTooLarge": "That photo is too large. Choose a smaller one.",
-      "locationRequired": "Click the map to show where you saw the dog.",
+      "locationRequired": "Click the map to choose the location.",
       "locationOutside": "Choose a location inside Georgia.",
-      "tooMany": "You've sent a lot of reports. Please try again in an hour.",
-      "spam": "The spam check didn't work. Please send the report again.",
+      "tooMany": "You've sent a lot of information. Please try again in an hour.",
+      "spam": "The spam check didn't work. Please send the form again.",
       "invalid": "Some information couldn't be accepted. Check the form and try again.",
-      "server": "Your report wasn't saved because of a problem on our side. Please try again."
+      "server": "Your information wasn't saved because of a problem on our side. Please try again.",
+      "nameRequired": "Enter a name.",
+      "addressRequired": "Enter the address.",
+      "phoneInvalid": "Check the phone number. Use only digits, spaces, brackets, hyphens and a + at the start.",
+      "websiteInvalid": "Check the website address. It should look like example.ge.",
+      "duplicate": "A place with this name is already listed here. Look for it on the map.",
+      "missing": "This listing no longer exists. Go back to the map and try again."
     }
+  },
+  "Place": {
+    "type": {
+      "vet": "Veterinary clinic",
+      "petshop": "Pet shop",
+      "adoption": "Adoption centre"
+    },
+    "nameLabel": {
+      "vet": "Clinic name",
+      "petshop": "Shop name",
+      "adoption": "Centre name"
+    },
+    "photo": "Photo or logo (optional)",
+    "photoHint": "JPEG, PNG or WebP. Use a picture you took or have permission to share.",
+    "descriptionLabel": "Description (optional)",
+    "descriptionHint": {
+      "vet": "For example, services, opening hours or emergency care.",
+      "petshop": "For example, what it sells and when it's open.",
+      "adoption": "For example, how adoption works and when people can visit."
+    },
+    "location": "Where is it?",
+    "locationHint": "Search for the town or street, then click the map at the entrance.",
+    "addressLabel": "Address",
+    "addressHint": "Street, number and town.",
+    "phoneLabel": "Phone number (optional)",
+    "websiteLabel": "Website (optional)",
+    "submit": {
+      "vet": "Add this clinic",
+      "petshop": "Add this shop",
+      "adoption": "Add this centre"
+    },
+    "success": "Thank you. It's now on the map.",
+    "successDogs": "You can now add dogs that are waiting for a home there.",
+    "view": "View profile",
+    "addDog": "Add a dog for adoption",
+    "another": "Add another",
+    "description": "Description",
+    "address": "Address",
+    "phone": "Phone",
+    "website": "Website",
+    "notProvided": "Not provided",
+    "missingTitle": "We couldn't find this place",
+    "missingBody": "It may have been removed, or the link may be wrong.",
+    "backToMap": "Back to the map"
+  },
+  "Adoptable": {
+    "title": "Dogs looking for a home",
+    "add": "Add a dog",
+    "empty": "No dogs are listed here at the moment.",
+    "contact": "To adopt a dog, contact the centre directly.",
+    "name": "Dog's name",
+    "nameHint": "If it doesn't have one, use a short description, such as Brown puppy.",
+    "photo": "Photo (required)",
+    "photoHint": "JPEG, PNG or WebP. Avoid showing people's faces.",
+    "age": "Age",
+    "description": "About this dog (optional)",
+    "descriptionHint": "For example, its character, health, vaccinations and the home it needs.",
+    "submit": "Add this dog",
+    "success": "Thank you. The dog has been added.",
+    "viewCentre": "View the centre",
+    "another": "Add another dog",
+    "markAdopted": "Mark as adopted",
+    "markAdoptedLabel": "Mark {name} as adopted",
+    "confirm": "Has {name} found a home?",
+    "confirmYes": "Yes, adopted",
+    "confirmNo": "Cancel",
+    "adoptedMessage": "Thank you. {name} has been marked as adopted."
   }
 }

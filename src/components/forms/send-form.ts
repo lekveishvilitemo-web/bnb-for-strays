@@ -1,12 +1,14 @@
 import { solveChallenge } from "altcha-lib/v1";
-import type { ReportError, ReportResult } from "@/lib/dogs";
-import { reportErrors } from "@/lib/dogs";
+import { useState } from "react";
+import { formErrors, type FormError } from "@/lib/forms";
 
-export class ReportFailed extends Error {
-  constructor(readonly code: ReportError) {
+export class FormFailed extends Error {
+  constructor(readonly code: FormError) {
     super(code);
   }
 }
+
+export const failureCode = (failure: unknown): FormError => (failure instanceof FormFailed ? failure.code : "server");
 
 /** Shrinks a photo in the browser. Vercel accepts at most 4.5 MB per upload. */
 export async function shrinkPhoto(file: File): Promise<Blob> {
@@ -25,23 +27,46 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
     if (!blob) throw new Error();
     return blob;
   } catch {
-    throw new ReportFailed("photoInvalid");
+    throw new FormFailed("photoInvalid");
   }
 }
 
 async function solveSpamCheck() {
   const response = await fetch("/api/challenge", { cache: "no-store" });
-  if (!response.ok) throw new ReportFailed("server");
+  if (!response.ok) throw new FormFailed("server");
   const { algorithm, challenge, salt, signature, maxnumber } = await response.json();
   const solution = await solveChallenge(challenge, salt, algorithm, maxnumber).promise;
-  if (!solution) throw new ReportFailed("spam");
+  if (!solution) throw new FormFailed("spam");
   return btoa(JSON.stringify({ algorithm, challenge, number: solution.number, salt, signature }));
 }
 
-export async function submitReport(form: FormData): Promise<ReportResult> {
+export async function sendForm<T>(url: string, form: FormData): Promise<T> {
   form.set("altcha", await solveSpamCheck());
-  const response = await fetch("/api/dogs", { method: "POST", body: form });
+  const response = await fetch(url, { method: "POST", body: form });
   if (response.ok) return response.json();
   const { error } = await response.json().catch(() => ({ error: "server" }));
-  throw new ReportFailed(reportErrors.includes(error) ? error : "server");
+  throw new FormFailed(formErrors.includes(error) ? error : "server");
+}
+
+/** The sending, error and success states shared by every public form. */
+export function useSendForm<T>(url: string) {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<FormError | null>(null);
+  const [result, setResult] = useState<T | null>(null);
+
+  /** `prepare` returns null to stop without sending, or throws FormFailed to show an error. */
+  async function send(prepare: () => FormData | null | Promise<FormData | null>) {
+    setError(null);
+    setSending(true);
+    try {
+      const form = await prepare();
+      if (form) setResult(await sendForm<T>(url, form));
+    } catch (failure) {
+      setError(failureCode(failure));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return { sending, error, setError, result, send };
 }

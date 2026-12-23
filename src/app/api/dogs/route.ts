@@ -1,20 +1,10 @@
 import { z } from "zod";
-import { genders, parseIdentifier, statuses, type ReportError } from "@/lib/dogs";
-import { isInGeorgia } from "@/lib/map";
-import { assertComplete, findDog, ReportRejected, saveDogReport, type DogReport } from "@/server/dogs";
-import { discardPhoto, MAX_PHOTO_BYTES, storePhoto } from "@/server/photos";
-import { passesChallenge, withinReportLimit } from "@/server/spam-check";
+import { genders, parseIdentifier, statuses } from "@/lib/dogs";
+import { assertComplete, findDog, saveDogReport, type DogReport } from "@/server/dogs";
+import { FormRejected } from "@/server/form-rejected";
+import { coordinate, handleForm, optional, readLocation, text } from "@/server/forms";
 
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((value) => value || null);
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((value) => (value === "" ? null : value), schema.nullable());
-
-const formSchema = z.object({
+const schema = z.object({
   identifier: text(60),
   addedTag: text(60),
   breed: text(80),
@@ -25,80 +15,22 @@ const formSchema = z.object({
   areaName: text(120),
   gender: optional(z.enum(genders)),
   status: optional(z.enum(statuses)),
-  lat: optional(z.coerce.number()),
-  lng: optional(z.coerce.number()),
-  altcha: z.string().max(2000),
-  /** Hidden from people. Only automated spam fills it in. */
-  homepage: z.string(),
+  lat: coordinate,
+  lng: coordinate,
 });
 
-const statusCodes: Partial<Record<ReportError, number>> = {
-  photoTooLarge: 413,
-  tooMany: 429,
-  spam: 403,
-  tagTaken: 409,
-  unknownId: 404,
-};
-
-function readReport(input: z.infer<typeof formSchema>): DogReport {
-  const identifier = input.identifier ? parseIdentifier(input.identifier) : null;
-  if (input.identifier && !identifier) throw new ReportRejected("invalidIdentifier");
-
-  const addedTag = input.addedTag ? parseIdentifier(input.addedTag) : null;
-  if (input.addedTag && addedTag?.type !== "tag") throw new ReportRejected("invalidIdentifier");
-
-  const location = input.lat !== null && input.lng !== null ? { lat: input.lat, lng: input.lng } : null;
-  if (location && !isInGeorgia(location)) throw new ReportRejected("locationOutside");
-
-  return {
-    identifier,
-    addedTag: addedTag?.value ?? null,
-    breed: input.breed,
-    description: input.description,
-    gender: input.gender,
-    temperament: input.temperament,
-    health: input.health,
-    comments: input.comments,
-    areaName: input.areaName,
-    status: input.status,
-    location,
-  };
+function readReport({ identifier: typedId, addedTag: typedTag, lat, lng, ...answers }: z.infer<typeof schema>): DogReport {
+  const identifier = typedId ? parseIdentifier(typedId) : null;
+  if (typedId && !identifier) throw new FormRejected("invalidIdentifier");
+  const addedTag = typedTag ? parseIdentifier(typedTag) : null;
+  if (typedTag && addedTag?.type !== "tag") throw new FormRejected("invalidIdentifier");
+  return { ...answers, identifier, addedTag: addedTag?.value ?? null, location: readLocation({ lat, lng }) };
 }
 
-export async function POST(request: Request) {
-  let storedPhoto: string | null = null;
-  try {
-    if (Number(request.headers.get("content-length") ?? 0) > MAX_PHOTO_BYTES + 100_000) {
-      throw new ReportRejected("photoTooLarge");
-    }
-    const form = await request.formData().catch(() => {
-      throw new ReportRejected("invalid");
-    });
-    const fields = Object.fromEntries(
-      Object.keys(formSchema.shape).map((name) => [name, form.get(name) ?? ""]),
-    );
-    const input = formSchema.safeParse(fields);
-    if (!input.success) throw new ReportRejected("invalid");
-    if (input.data.homepage) throw new ReportRejected("spam");
-    const report = readReport(input.data);
-
-    if (!(await passesChallenge(input.data.altcha))) throw new ReportRejected("spam");
-    if (!(await withinReportLimit(request))) throw new ReportRejected("tooMany");
-
-    const entry = form.get("photo");
-    const photo = entry instanceof File && entry.size > 0 ? entry : null;
+export const POST = (request: Request) =>
+  handleForm(request, schema, readReport, async (report, photo) => {
     const existing = report.identifier ? await findDog(report.identifier) : null;
-    assertComplete(report, Boolean(existing), Boolean(photo));
-
-    if (photo) storedPhoto = await storePhoto(photo);
-    const result = await saveDogReport(report, storedPhoto);
+    assertComplete(report, Boolean(existing), photo.given);
+    const result = await saveDogReport(report, await photo.store());
     return Response.json(result, { status: result.outcome === "created" ? 201 : 200 });
-  } catch (error) {
-    if (storedPhoto) await discardPhoto(storedPhoto);
-    if (error instanceof ReportRejected) {
-      return Response.json({ error: error.code }, { status: statusCodes[error.code] ?? 400 });
-    }
-    console.error("Could not save a dog report", error);
-    return Response.json({ error: "server" }, { status: 500 });
-  }
-}
+  });
