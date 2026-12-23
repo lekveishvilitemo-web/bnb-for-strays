@@ -42,3 +42,30 @@
     }
   }
 }
+
+/* Map pins and Leaflet controls */
+.map-pin {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 3px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--pin);
+  color: white;
+  box-shadow: 0 3px 8px rgb(46 38 36 / 35%);
+}
+
+.map-pin::after {
+  position: absolute;
+  bottom: -9px;
+  border: 7px solid transparent;
+  border-top-color: var(--pin);
+  border-bottom: 0;
+  content: "";
+}
+
+.leaflet-container {
+  font-family: inherit;
+}

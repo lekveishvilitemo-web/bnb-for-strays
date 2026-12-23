@@ -55,7 +55,42 @@
   },
   "Map": {
     "title": "Map",
-    "intro": "Stray dogs, vets, pet shops and adoption centres across Georgia."
+    "intro": "Stray dogs, vets, pet shops and adoption centres across Georgia.",
+    "mapLabel": "Map of Georgia",
+    "categoriesLabel": "Map categories",
+    "category": {
+      "strays": "Strays",
+      "vets": "Veterinary Clinics",
+      "petshops": "Pet Shops",
+      "adoption": "Adoption Centres"
+    },
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "mapCredit": "OpenStreetMap contributors",
+    "fixMap": "Report a map issue",
+    "searchLabel": "Search for a place in Georgia",
+    "searchPlaceholder": "Town, village or street",
+    "searchButton": "Search",
+    "searchResults": "Places found",
+    "searching": "Searching...",
+    "searchShort": "Type at least 2 characters.",
+    "searchBusy": "Search is busy. Wait a few seconds and try again.",
+    "searchError": "Search isn't working right now. You can still move the map by hand.",
+    "searchEmpty": "No places found in Georgia. Check the spelling or try a nearby town.",
+    "loading": "Loading markers...",
+    "loadError": "The markers couldn't be loaded.",
+    "retry": "Try again",
+    "empty": {
+      "strays": "No dogs have been added yet.",
+      "vets": "No veterinary clinics have been added yet.",
+      "petshops": "No pet shops have been added yet.",
+      "adoption": "No adoption centres have been added yet."
+    },
+    "emptyLink": "Add information",
+    "previewLabel": "Selected marker",
+    "closePreview": "Close preview",
+    "photoOf": "Photo of {name}",
+    "lastSeen": "Last seen {date}"
   },
   "Organizations": {
     "title": "Organizations & Charities",
